@@ -5,7 +5,6 @@ namespace Aldaflux\AldafluxIdsSanteBundle\DependencyInjection;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
-use Symfony\Component\HttpKernel\Kernel;
 
 
 /**
@@ -18,15 +17,11 @@ class Configuration implements ConfigurationInterface
     /**
      * {@inheritdoc}
      */
-    public function getConfigTreeBuilder(): TreeBuilder
+    public function getConfigTreeBuilder() : TreeBuilder
     {
         $treeBuilder = new TreeBuilder('aldaflux_ids_sante');
 
-        if (Kernel::VERSION_ID >= 40200) {
-            $rootNode = $treeBuilder->getRootNode();
-        } else {
-            $rootNode = $treeBuilder->root('aldaflux_ids_sante');
-        }        
+        $rootNode = $treeBuilder->getRootNode();
                 
         
         $rootNode->children()
@@ -36,26 +31,18 @@ class Configuration implements ConfigurationInterface
                 ->scalarNode( 'token' )->defaultValue("")->end()
                 ->booleanNode( 'active' )->defaultFalse()->end()
                 ->scalarNode( 'prefixe' )->defaultValue("03")->end()
+                ->arrayNode( 'user' )->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('class') ->defaultValue('App\Entity\User')->end()
+                        ->scalarNode('find_by')->defaultValue('findOneByUsername')->end()
+                    ->end()
+                ->end()
                 ->arrayNode( 'counter_call' )->addDefaultsIfNotSet()
                     ->children()
                         ->scalarNode('route_name')->defaultValue(null)->end()
                     ->end()
                 ->end()
-                ->arrayNode( 'soap' )->addDefaultsIfNotSet()
-                    ->children()
-                        ->arrayNode( 'wsdl' )->addDefaultsIfNotSet()
-                            ->children()
-                                ->scalarNode('log') ->defaultValue('http://api.idshost.priv/log.wsdl')->end()
-                            ->end()
-                        ->end()
-                    ->end()
-                ->end()
-                ->arrayNode( 'user' )->addDefaultsIfNotSet()
-                    ->children()
-                        ->scalarNode('class') ->defaultValue('App:User')->end()
-                        ->scalarNode('find_by')->defaultValue('findOneByUsername')->end()
-                    ->end()
-                ->end()
+                
                 ->arrayNode( 'proxy' )->addDefaultsIfNotSet()
                     ->children()
                         ->scalarNode( 'enabled' )->defaultValue(false)->end()

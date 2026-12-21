@@ -3,11 +3,9 @@
 namespace Aldaflux\AldafluxIdsSanteBundle\Controller;
 
 use Aldaflux\AldafluxIdsSanteBundle\Service\CheckPasswordService;
-use Aldaflux\AldafluxIdsSanteBundle\Service\IDSLog;
 use Aldaflux\AldafluxIdsSanteBundle\Utils\CheckPasswordIn;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,7 +15,6 @@ use Symfony\Component\Routing\Attribute\Route;
 class IdsRestController extends AbstractController
 {
     public function __construct(
-            private IDSLog $IDSLog,
             private CheckPasswordService $checkpasswordService,
             )
     {
@@ -30,10 +27,10 @@ class IdsRestController extends AbstractController
     {
         $data = json_decode($request->getContent());
         $inputRequest = new CheckPasswordIn();
-        $inputRequest->OrganizationalUnit = $data->OrganizationalUnit;
-        $inputRequest->CertificationAuthority = $data->CertificationAuthority;
-        $inputRequest->Authentifier = $data->Authentifier;
-        $inputRequest->Password = $data->Password;
+        $inputRequest->OrganizationalUnit = $data->OrganizationalUnit ?? null;
+        $inputRequest->CertificationAuthority = $data->CertificationAuthority ?? null;
+        $inputRequest->Authentifier = $data->Authentifier ?? null;
+        $inputRequest->Password = $data->Password ?? null;
         
         $result=$this->checkpasswordService->CheckPassword($inputRequest);
         

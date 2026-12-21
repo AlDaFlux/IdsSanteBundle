@@ -2,10 +2,9 @@ services:
     _defaults:
         autowire: true      # Automatically injects dependencies in your services.
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
-        bind:               # defines the scalar arguments once and apply them to any service defined/created in this file
 
     Aldaflux\AldafluxIdsSanteBundle\Service\IdsUserSymfonyService:
-        arguments: ["@parameter_bag", "@logger","@doctrine.orm.default_entity_manager","@security.token_storage","@request_stack","@event_dispatcher"]        
+#        arguments: ["@parameter_bag", "@logger","@doctrine.orm.default_entity_manager","@security.token_storage","@request_stack","@event_dispatcher"]        
         tags:
             -
                 name:     monolog.logger
@@ -14,20 +13,7 @@ services:
         alias: Aldaflux\AldafluxIdsSanteBundle\Service\IdsUserSymfonyService
         public: true        
         
-    Aldaflux\AldafluxIdsSanteBundle\Controller\IdsController:
-#        arguments: ["@parameter_bag", "@security.user_password_hasher", "@router.default", "@logger", "@indaflux_ids_sante.idslog", "@indaflux_ids_sante.user_symfony","@doctrine.orm.default_entity_manager","@form.factory"]
-        arguments: ["@parameter_bag", "@doctrine.orm.default_entity_manager", "@security.user_password_hasher", "@router.default", "@logger", "@indaflux_ids_sante.idslog", "@form.factory"]
-        tags:
-            -
-                name: 'controller.service_arguments'
-            -
-                name:     monolog.logger
-                channel:       'ids'
-        autoconfigure: true
-        calls: [['setContainer', ['@Psr\Container\ContainerInterface']]]
-
     Aldaflux\AldafluxIdsSanteBundle\Controller\IdsRestController:
-        arguments: ["@indaflux_ids_sante.idslog", "@Aldaflux\\AldafluxIdsSanteBundle\\Service\\CheckPasswordService"]
         tags:
             -
                 name: 'controller.service_arguments'
@@ -35,21 +21,10 @@ services:
                 name:     monolog.logger
                 channel:       'ids'
         autoconfigure: true
-        calls: [['setContainer', ['@Psr\Container\ContainerInterface']]]
 
-    Aldaflux\AldafluxIdsSanteBundle\Controller\IdsLogsController:
-        arguments: ["@parameter_bag", "@indaflux_ids_sante.idslog"]
-        tags:
-            -
-                name: 'controller.service_arguments'
-            -
-                name:     monolog.logger
-                channel:       'ids'
-        autoconfigure: true
-        calls: [['setContainer', ['@Psr\Container\ContainerInterface']]]
 
+        
     Aldaflux\AldafluxIdsSanteBundle\Controller\IdsTestController:
-        arguments: ["@parameter_bag", "@doctrine.orm.default_entity_manager", "@router.default", "@logger", "@indaflux_ids_sante.idslog", "@form.factory", "@http_client", "@Aldaflux\\AldafluxIdsSanteBundle\\Service\\CheckPasswordService"]
         tags:
             -
                 name: 'controller.service_arguments'
@@ -57,10 +32,13 @@ services:
                 name:     monolog.logger
                 channel:       'ids'
         autoconfigure: true
-        calls: [['setContainer', ['@Psr\Container\ContainerInterface']]]
+
+
+        
+        
  
     Aldaflux\AldafluxIdsSanteBundle\Service\CheckPasswordService:
-        arguments: ["@parameter_bag", "@security.user_password_hasher", "@doctrine.orm.default_entity_manager", "@logger", "@indaflux_ids_sante.user_symfony"]
+#        arguments: ["@parameter_bag", "@security.user_password_hasher", "@doctrine.orm.default_entity_manager", "@logger", "@indaflux_ids_sante.user_symfony"]
         tags:
             -
                 name:     monolog.logger
@@ -74,7 +52,6 @@ services:
                 channel:       'ids'
                 
     Aldaflux\AldafluxIdsSanteBundle\Service\IDSLog:
-#        arguments: ["@parameter_bag","@security.token_storage", "@request_stack", "@logger"]
         tags:
             -
                 name:     monolog.logger
