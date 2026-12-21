@@ -2,7 +2,7 @@
    "requester" = identifiant IDS de l'utilisateur (avec préfixe). On prend l'en-tête HTTP_IDS_USER
    s'il est encore fourni par IDS, sinon l'identifiant mémorisé à la connexion (AuthGetUserInfo). #}
 {% set ids_requester = app.request.server.get('HTTP_IDS_USER') ?: (app.request.hasSession() ? app.session.get('_aldaflux_ids_authentifier') : null) %}
- <form method="post" id="disconnect" action="/logout">
+ <form method="post" id="disconnect" action="/disconnect">
     <input id="requester" name="requester" type="hidden" value="{{ ids_requester }}"/>
     <input id="target" name="target" type="hidden" value="{{ path(logout_path) }}" /> 
 </form>
