@@ -95,11 +95,11 @@ class IdsTestController extends AbstractController
                     }   
 
                  
-                    return($this->renderForm('@AldafluxIdsSante/testlogin.html.twig', ['reponse'=>$response, 'form'=>$form]));
+                    return($this->render('@AldafluxIdsSante/testlogin.html.twig', ['reponse'=>$response, 'form'=>$form]));
             }
 
  
-        return($this->renderForm('@AldafluxIdsSante/testlogin.html.twig', ['form'=>$form]));
+        return($this->render('@AldafluxIdsSante/testlogin.html.twig', ['form'=>$form]));
      }
      
        

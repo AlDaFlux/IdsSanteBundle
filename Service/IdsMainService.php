@@ -7,7 +7,6 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-use Symfony\Component\HttpClient\Exception\ClientException;
 
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
@@ -18,8 +17,6 @@ class IdsMainService
     private $user;
     private $active;
     
-    private $options;
-    private $wsdl;
     
     
     private $url;
@@ -39,8 +36,6 @@ class IdsMainService
             )
     {
         $this->application = $parameter->Get("aldaflux_ids_sante.application_name");
-        $this->options =array('compression'=>true,'exceptions'=>true,'trace'=>true);
-        $this->wsdl = $parameter->Get("aldaflux_ids_sante.soap.wsdl.log");
 
         $this->user="USER NON DEFINI";
         if ($token->getToken())
@@ -104,21 +99,8 @@ class IdsMainService
                     catch (\Exception $exeption) 
                     {
                         $erroLog=array();
-                        if ($exeption instanceof ClientException )
-                        {
-                            $erroLog["faultcode"]=$exeption->getCode();
-                            $erroLog["faultstring"]=$exeption->getMessage();
-                        }
-                        elseif ($exeption instanceof  \ErrorException)
-                        {
-                            $erroLog["faultcode"]=$exeption->getCode();
-                            $erroLog["faultstring"]=utf8_decode($exeption->getMessage()); 
-                        }
-                        else
-                        {
-                            $erroLog["faultcode"]=$exeption->faultcode;
-                            $erroLog["faultstring"]=utf8_decode($exeption->faultstring); 
-                        }
+                        $erroLog["faultcode"]=$exeption->getCode();
+                        $erroLog["faultstring"]=$exeption->getMessage();
                         $this->IDSLog->addErrorLog($erroLog, "Erreur REST");
                         return(1);
                   }

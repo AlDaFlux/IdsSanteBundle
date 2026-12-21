@@ -31,7 +31,6 @@ class AldafluxIdsSanteExtension extends Extension
         $container->setParameter( 'aldaflux_ids_sante.prefixe', $config['prefixe']);
         $container->setParameter( 'aldaflux_ids_sante.proxy.enabled', $config['proxy']['enabled']);
         $container->setParameter( 'aldaflux_ids_sante.proxy.ip', $config['proxy']['ip']);
-        $container->setParameter( 'aldaflux_ids_sante.soap.wsdl.log', $config['soap']['wsdl']['log']);
         
         if (isset($config['counter_call']['route_name']))
         {

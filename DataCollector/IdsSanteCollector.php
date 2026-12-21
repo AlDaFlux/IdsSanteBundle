@@ -21,8 +21,6 @@ class IdsSanteCollector extends AbstractDataCollector
     private $ids_user;
     private $ids_appilcation_name;
     
-    private $wsdlLog;
-    
     private $apiUrl;
    
     private $profiles;
@@ -72,7 +70,6 @@ class IdsSanteCollector extends AbstractDataCollector
             'errorlogs' => $this->service->getErrorLogs(), 
             'service' => $this->service,
             'title' => $title,
-            'wsdl_log' => $this->wsdlLog,
             'api_url' => $this->apiUrl,
             'ids_active' => $this->ids_active,
             'ids_appilcation_name' => $this->ids_appilcation_name,
@@ -87,11 +84,6 @@ class IdsSanteCollector extends AbstractDataCollector
         return $this->data['ids_active'];
     }
     
-    
-    public function getWsdlLog()
-    {
-        return $this->data['wsdl_log'];
-    }
     
     public function getApiUrl()
     {

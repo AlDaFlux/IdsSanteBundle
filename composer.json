@@ -1,20 +1,29 @@
 {
-  "name": "aldaflux/ids-sante-bundle",
-  "type": "symfony-bundle",
-  "description": "Bundle for https://ids.host/",
-  "keywords": ["IDS"],
-  "homepage": "https://github.com/Aldaflux/AldafluxIdsSanteBundle",
-  "language":  "php",
-  "license": "MIT",
- "minimum-stability": "stable",
- "prefer-stable":true,
- "require": {
-       "symfony/framework-bundle": ">=7.1"
-  },
+    "name": "aldaflux/ids-sante-bundle",
+    "type": "symfony-bundle",
+    "description": "Bundle for https://ids.host/",
+    "keywords": [
+        "IDS"
+    ],
+    "homepage": "https://github.com/AlDaFlux/IdsSanteBundle",
+    "language": "php",
+    "license": "MIT",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": ">=8.2",
+        "symfony/framework-bundle": ">=7.1",
+        "symfony/http-client": ">=7.1",
+        "symfony/mime": ">=7.1",
+        "symfony/security-bundle": ">=7.1",
+        "symfony/form": ">=7.1",
+        "doctrine/orm": ">=2.10",
+        "doctrine/doctrine-bundle": ">=2.0",
+        "symfony/expression-language": ">=7.1"
+    },
     "autoload": {
         "psr-4": {
             "Aldaflux\\AldafluxIdsSanteBundle\\": ""
         }
     }
-
 }
