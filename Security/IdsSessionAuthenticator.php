@@ -23,6 +23,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPasspor
  * ("sessionids") et vérifie à chaque requête que l'utilisateur connecté
  * correspond toujours à cette session.
  *
+ * - IDS désactivé (aldaflux_ids_sante.active: false) : l'authenticator ne fait rien.
  * - Pas de cookie et personne de connecté via IDS : l'authenticator ne fait rien.
  * - Cookie identique à celui de la connexion en cours : rien à faire.
  * - Cookie nouveau, différent ou disparu : on réinterroge IDS
@@ -45,17 +46,25 @@ class IdsSessionAuthenticator extends AbstractAuthenticator
     /** Clé de session Symfony où l'on mémorise l'identifiant IDS (avec préfixe), utilisé par le formulaire de déconnexion. */
     public const AUTHENTIFIER_SESSION_KEY = '_aldaflux_ids_authentifier';
 
+    /** Clé de session Symfony où l'on mémorise le firewall qui a connecté l'utilisateur. */
+    public const FIREWALL_SESSION_KEY = '_aldaflux_ids_firewall';
+
     public function __construct(
         private IdsUserSymfonyService $idsUserService,
         private TokenStorageInterface $tokenStorage,
         private UrlGeneratorInterface $urlGenerator,
         private LoggerInterface $logger,
         private ?string $failureRoute = null,
+        private bool $active = true,
     ) {
     }
 
     public function supports(Request $request): ?bool
     {
+        if (!$this->active) {
+            return false;
+        }
+
         $cookie = (string) $request->cookies->get(self::COOKIE_NAME, '');
         $known = $request->hasSession() ? $request->getSession()->get(self::SESSION_KEY) : null;
 
@@ -65,11 +74,34 @@ class IdsSessionAuthenticator extends AbstractAuthenticator
         }
 
         // Même session IDS que celle de l'utilisateur déjà connecté : rien à revérifier.
-        if ($known === $cookie && $this->tokenStorage->getToken()?->getUser() !== null) {
+        if ($known === $cookie && $this->isAlreadyAuthenticated($request)) {
             return false;
         }
 
         return true;
+    }
+
+    /**
+     * L'utilisateur est-il déjà connecté ?
+     *
+     * Avec un firewall "lazy" (lazy: true), supports() est appelé AVANT que Symfony ait relu
+     * le jeton en session : le TokenStorage est encore vide. On regarde donc aussi la session,
+     * sinon IDS (AuthGetUserInfo) serait rappelé à chaque requête.
+     */
+    private function isAlreadyAuthenticated(Request $request): bool
+    {
+        if ($this->tokenStorage->getToken()?->getUser() !== null) {
+            return true;
+        }
+
+        if (!$request->hasSession()) {
+            return false;
+        }
+
+        $session = $request->getSession();
+        $firewall = $session->get(self::FIREWALL_SESSION_KEY);
+
+        return $firewall !== null && $session->has('_security_'.$firewall);
     }
 
     public function authenticate(Request $request): Passport
@@ -109,6 +141,7 @@ class IdsSessionAuthenticator extends AbstractAuthenticator
     {
         $request->getSession()->set(self::SESSION_KEY, (string) $request->cookies->get(self::COOKIE_NAME));
         $request->getSession()->set(self::AUTHENTIFIER_SESSION_KEY, (string) $request->attributes->get(self::AUTHENTIFIER_SESSION_KEY));
+        $request->getSession()->set(self::FIREWALL_SESSION_KEY, $firewallName);
         $this->logger->info('Utilisateur connecté via la session IDS', ['user' => $token->getUserIdentifier()]);
 
         // On laisse la requête continuer normalement.

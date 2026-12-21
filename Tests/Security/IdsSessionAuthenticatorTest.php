@@ -25,9 +25,9 @@ class IdsSessionAuthenticatorTest extends TestCase
         $s = new Session(new MockArraySessionStorage()); if ($known) $s->set(IdsSessionAuthenticator::SESSION_KEY, $known);
         $r->setSession($s); return $r;
     }
-    private function auth($svc, $ts, $route=null) {
+    private function auth($svc, $ts, $route=null, bool $active=true) {
         $u = $this->createMock(UrlGeneratorInterface::class); $u->method('generate')->willReturn('/login');
-        return new IdsSessionAuthenticator($svc, $ts, $u, new NullLogger(), $route);
+        return new IdsSessionAuthenticator($svc, $ts, $u, new NullLogger(), $route, $active);
     }
     public function testSupports(): void {
         $svc = $this->createMock(IdsUserSymfonyService::class);
@@ -40,6 +40,26 @@ class IdsSessionAuthenticatorTest extends TestCase
         $this->assertTrue($a->supports($this->req('S2', 'S1')));
         $this->assertTrue($a->supports($this->req(null, 'S1')));
     }
+    public function testSupportsInactive(): void {
+        // IDS désactivé : on ignore le cookie, même s'il traîne dans le navigateur.
+        $a = $this->auth($this->createMock(IdsUserSymfonyService::class), new TokenStorage(), null, false);
+        $this->assertFalse($a->supports($this->req('S1', null)));
+        $this->assertFalse($a->supports($this->req('S2', 'S1')));
+        $this->assertFalse($a->supports($this->req(null, 'S1')));
+    }
+    public function testSupportsLazyFirewall(): void {
+        // Firewall lazy : TokenStorage encore vide au moment de supports(), mais le jeton est en session.
+        $a = $this->auth($this->createMock(IdsUserSymfonyService::class), new TokenStorage());
+        $r = $this->req('S1', 'S1');
+        $r->getSession()->set(IdsSessionAuthenticator::FIREWALL_SESSION_KEY, 'main');
+        $this->assertTrue($a->supports($r), 'Pas encore de jeton en session');
+        $r->getSession()->set('_security_main', 'jeton-serialise');
+        $this->assertFalse($a->supports($r), 'Même cookie + jeton en session : IDS n\'est pas rappelé');
+        $r2 = $this->req('S2', 'S1');
+        $r2->getSession()->set(IdsSessionAuthenticator::FIREWALL_SESSION_KEY, 'main');
+        $r2->getSession()->set('_security_main', 'jeton-serialise');
+        $this->assertTrue($a->supports($r2), 'Nouveau cookie : on revérifie');
+    }
     public function testAuthenticateAndSuccess(): void {
         $svc = $this->createMock(IdsUserSymfonyService::class);
         $svc->method('getUserInfoForSession')->with('S2')->willReturn((object)['Authentifier'=>'03alice']);
@@ -51,6 +71,7 @@ class IdsSessionAuthenticatorTest extends TestCase
         $this->assertNull($a->onAuthenticationSuccess($r, new UsernamePasswordToken($p->getUser(),'main'), 'main'));
         $this->assertSame('S2', $r->getSession()->get(IdsSessionAuthenticator::SESSION_KEY));
         $this->assertSame('03alice', $r->getSession()->get(IdsSessionAuthenticator::AUTHENTIFIER_SESSION_KEY), 'Identifiant IDS (avec préfixe) mémorisé pour la déconnexion');
+        $this->assertSame('main', $r->getSession()->get(IdsSessionAuthenticator::FIREWALL_SESSION_KEY));
     }
     public function testInvalidSessionLogsOut(): void {
         $svc = $this->createMock(IdsUserSymfonyService::class);
