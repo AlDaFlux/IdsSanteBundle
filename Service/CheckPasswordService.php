@@ -74,9 +74,7 @@ class CheckPasswordService
 
                 if ($routename)
                 {
-                    $route="http://".$this->parameter->get("aldaflux_ids_sante.proxy.ip");
-                    $route.=$this->router->generate($routename); 
-                    $route= urlencode($route);
+                    $route = urlencode($this->counterCallUrl($routename));
                     $CheckPasswordOut->CheckPasswordUserInfo.="CounterCall=client:".$route.";";
                 }
                 else
@@ -106,6 +104,23 @@ class CheckPasswordService
 
         return $CheckPasswordOut;
     }
- 
+
+    /**
+     * Adresse du CounterCall "client:".
+     * proxy.enabled vrai : http:// + proxy.ip + chemin de la route (passage par le proxy).
+     * Sinon : adresse normale de l'application.
+     */
+    private function counterCallUrl(string $routename): string
+    {
+        $proxyEnabled = $this->parameter->has("aldaflux_ids_sante.proxy.enabled")
+            && filter_var($this->parameter->get("aldaflux_ids_sante.proxy.enabled"), FILTER_VALIDATE_BOOLEAN);
+
+        if ($proxyEnabled)
+        {
+            return "http://".$this->parameter->get("aldaflux_ids_sante.proxy.ip").$this->router->generate($routename);
+        }
+
+        return $this->router->generate($routename, [], UrlGeneratorInterface::ABSOLUTE_URL);
+    }
 }
  

@@ -47,6 +47,10 @@ when@dev:
             ip: '%env(resolve:IDS_PROXY_IP)%'
 ```
 
+`proxy` ne sert qu'à l'adresse du CounterCall `client:` (option `counter_call.route_name`) :
+si `proxy.enabled` est vrai, l'adresse envoyée à IDS est `http://` + `proxy.ip` + chemin de la route ;
+sinon, c'est l'adresse normale de l'application.
+
 ## Authentification via la session IDS (recommandé)
 
 Le bundle fournit `IdsSessionAuthenticator`, qui connecte l'utilisateur Symfony à partir du cookie IDS `sessionids` (appel `AuthGetUserInfo`) **et revérifie à chaque requête** que l'utilisateur connecté correspond toujours à cette session. Si le cookie change, l'utilisateur est reconnecté avec le bon compte ; si la session IDS n'est plus valide, il est déconnecté.
