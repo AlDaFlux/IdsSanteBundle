@@ -18,6 +18,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Aldaflux\AldafluxIdsSanteBundle\Service\ApiAuthentifiedService;
+use Aldaflux\AldafluxIdsSanteBundle\Security\IdsSessionAuthenticator;
 
 
 use Psr\Log\LoggerInterface;
@@ -74,9 +75,18 @@ class IdsUserSymfonyService
     }
     
     
+    /**
+     * @deprecated Préférer IdsSessionAuthenticator (déclaré dans security.yaml),
+     *             qui revérifie la session IDS à chaque requête.
+     */
     public function logUserFromIdsSession()
     {
             $userIds=$this->GetUserFromIds();
+            if (!$userIds)
+            {
+                $this->logger->warning('Session IDS invalide : réponse AuthGetUserInfo vide');
+                return false;
+            }
 //            $username = $_SERVER['HTTP_IDS_USER'];
             $username = $userIds->PresentedAuthentifier ?? $userIds->Authentifier ?? null;
             if (!$username)
@@ -93,6 +103,7 @@ class IdsUserSymfonyService
                 $this->tokenStorage->setToken($token);
                 $session = $this->requestStack->getSession();
                 $session ->set('_security_main', serialize($token));
+                $session ->set(IdsSessionAuthenticator::SESSION_KEY, (string) $this->requestStack->getCurrentRequest()?->cookies->get(IdsSessionAuthenticator::COOKIE_NAME));
                 $event = new InteractiveLoginEvent($this->requestStack->getCurrentRequest(), $token);
                 $this->eventDispatcher->dispatch($event, SecurityEvents::INTERACTIVE_LOGIN);
                 return true;
@@ -108,10 +119,20 @@ class IdsUserSymfonyService
     
     public function GetUserFromIds()
     {
-        $sessionIds = $this->requestStack->getCurrentRequest()?->cookies->get('sessionids');
+        $sessionIds = $this->requestStack->getCurrentRequest()?->cookies->get(IdsSessionAuthenticator::COOKIE_NAME);
+        return $this->getUserInfoForSession((string) $sessionIds);
+    }
+    
+    
+    /**
+     * Interroge IDS (AuthGetUserInfo) pour une session IDS donnée.
+     * Lève une exception HTTP si la session est invalide ou expirée.
+     */
+    public function getUserInfoForSession(string $sessionIds): ?\stdClass
+    {
         $rawResponse=$this->apiAuthentifiedService->send41Request('authentication/AuthGetUserInfo/',null,$sessionIds);
         $userInfo = json_decode($rawResponse->getContent());
-        return($userInfo);
+        return $userInfo instanceof \stdClass ? $userInfo : null;
     }
      
   

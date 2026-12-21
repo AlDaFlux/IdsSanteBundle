@@ -37,6 +37,8 @@ class AldafluxIdsSanteExtension extends Extension
             $container->setParameter( 'aldaflux_ids_sante.counter_call.route_name', $config['counter_call']['route_name']);
         }
         
+        $container->setParameter( 'aldaflux_ids_sante.authenticator.failure_route', $config['authenticator']['failure_route']);
+        
         $container->setParameter( 'aldaflux_ids_sante.api_root_url', $config['api_root_url']);
         $container->setParameter( 'aldaflux_ids_sante.application_key', $config['application_key']);
         $container->setParameter( 'aldaflux_ids_sante.token', $config['token']);

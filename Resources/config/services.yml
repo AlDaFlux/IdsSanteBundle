@@ -69,6 +69,14 @@ services:
         alias: Aldaflux\AldafluxIdsSanteBundle\Service\IDSLog
         public: true        
 
+    Aldaflux\AldafluxIdsSanteBundle\Security\IdsSessionAuthenticator:
+        arguments:
+            $failureRoute: '%aldaflux_ids_sante.authenticator.failure_route%'
+        tags:
+            -
+                name:     monolog.logger
+                channel:       'ids'
+
     Aldaflux\AldafluxIdsSanteBundle\DataCollector\IdsSanteCollector:
         arguments: ["@indaflux_ids_sante.idslog","@parameter_bag"]
 #        arguments: ["@parameter_bag"]
