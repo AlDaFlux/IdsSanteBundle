@@ -61,4 +61,16 @@ class AldafluxIdsSanteExtensionTest extends TestCase
             $container->getDefinition(IdsSessionAuthenticator::class)->getArgument('$failureRoute')
         );
     }
+
+    public function testServiceAliases(): void
+    {
+        $container = $this->load([]);
+
+        foreach (['user_symfony', 'idslog'] as $name) {
+            $this->assertTrue($container->hasAlias('aldaflux_ids_sante.'.$name));
+            $this->assertFalse($container->getAlias('aldaflux_ids_sante.'.$name)->isDeprecated());
+            $this->assertTrue($container->hasAlias('indaflux_ids_sante.'.$name), 'Ancien alias conservé');
+            $this->assertTrue($container->getAlias('indaflux_ids_sante.'.$name)->isDeprecated());
+        }
+    }
 }
