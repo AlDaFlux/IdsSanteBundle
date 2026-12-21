@@ -2,13 +2,18 @@
 
 namespace Aldaflux\AldafluxIdsSanteBundle\Tests\Service;
 
+use Aldaflux\AldafluxIdsSanteBundle\Service\ApiAuthentifiedService;
 use Aldaflux\AldafluxIdsSanteBundle\Service\CheckPasswordService;
+use Aldaflux\AldafluxIdsSanteBundle\Service\IdsUserSymfonyService;
 use Aldaflux\AldafluxIdsSanteBundle\Utils\CheckPasswordIn;
 use Aldaflux\AldafluxIdsSanteBundle\Utils\CheckPasswordOut;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -52,7 +57,17 @@ class CheckPasswordServiceTest extends TestCase
         $hasher = $this->createMock(UserPasswordHasherInterface::class);
         $hasher->method('isPasswordValid')->willReturn($passwordValid);
 
-        $service = new CheckPasswordService($parameters, $hasher, $em, new NullLogger(), $this->createMock(UrlGeneratorInterface::class));
+        $idsUserService = new IdsUserSymfonyService(
+            $parameters,
+            new NullLogger(),
+            $em,
+            $this->createMock(TokenStorageInterface::class),
+            new RequestStack(),
+            $this->createMock(EventDispatcherInterface::class),
+            $this->createMock(ApiAuthentifiedService::class),
+        );
+
+        $service = new CheckPasswordService($parameters, $hasher, $idsUserService, new NullLogger(), $this->createMock(UrlGeneratorInterface::class));
 
         $in = new CheckPasswordIn();
         $in->Authentifier = $authentifier;
@@ -94,6 +109,15 @@ class CheckPasswordServiceTest extends TestCase
         $this->assertFalse($badPassword->IsValid);
         $this->assertSame('DenialReason='.CheckPasswordService::DENIAL_REASON.';', $unknown->CheckPasswordUserInfo);
         $this->assertSame($unknown->CheckPasswordUserInfo, $badPassword->CheckPasswordUserInfo);
+    }
+
+    public function testAuthentifierWithoutPrefixIsNotTruncated(): void
+    {
+        $this->check(null, false, 'jdupont');
+        $this->assertSame('jdupont', $this->lookedUp, 'Sans préfixe, l\'identifiant doit être cherché tel quel.');
+
+        $this->check(null, false, '03jdupont');
+        $this->assertSame('jdupont', $this->lookedUp);
     }
 
     public function testEmptyCredentialsAreRefused(): void

@@ -44,19 +44,26 @@ class IdsUserSymfonyService
     }
     
     
+    /**
+     * Retire le préfixe IDS (ex. "03") de l'identifiant, uniquement s'il est présent.
+     * Règle unique utilisée par la connexion et par le contrôle du mot de passe.
+     */
+    public function removePrefix(string $authentifier): string
+    {
+        if ($this->prefixe !== '' && str_starts_with($authentifier, $this->prefixe))
+        {
+            return substr($authentifier, strlen($this->prefixe));
+        }
+        return $authentifier;
+    }
+    
+    
     public function getUser(?string $usernameWPrefix): ?UserInterface
     {
         $method=$this->parameter->get("aldaflux_ids_sante.user.find_by");
         
         $usernameWPrefix = (string) $usernameWPrefix;
-        if ($this->prefixe !== '' && str_starts_with($usernameWPrefix, $this->prefixe))
-        {
-            $username= substr($usernameWPrefix, strlen($this->prefixe));
-        }
-        else
-        {
-            $username= $usernameWPrefix;
-        }
+        $username = $this->removePrefix($usernameWPrefix);
         $user=$this->em->getRepository($this->parameter->get("aldaflux_ids_sante.user.class"))->{$method}($username);
         
         
@@ -69,7 +76,7 @@ class IdsUserSymfonyService
                     "Trouvé "=>!is_null($user),
                 ];
 
-        $this->logger->warning('Get User',$log);
+        $this->logger->debug('Get User',$log);
         
         return($user);
     }

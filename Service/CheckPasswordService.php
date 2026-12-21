@@ -11,7 +11,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
          
 use Psr\Log\LoggerInterface;
 
-use Doctrine\ORM\EntityManagerInterface;
 
 
 class CheckPasswordService 
@@ -22,17 +21,13 @@ class CheckPasswordService
      */
     public const DENIAL_REASON = "Identifiant ou mot de passe incorrect";
 
-    private string $prefixe;
-
     public function __construct( 
             private ParameterBagInterface $parameter,
             private UserPasswordHasherInterface $passwordHasher,
-            private EntityManagerInterface $em, 
+            private IdsUserSymfonyService $idsUserService, 
             private LoggerInterface $logger, 
             private UrlGeneratorInterface $router  )
     {
-        $this->prefixe=(string) $parameter->get("aldaflux_ids_sante.prefixe");
-
     }
     
     
@@ -53,11 +48,9 @@ class CheckPasswordService
             return $CheckPasswordOut;
         }
         
-        $method=$this->parameter->get("aldaflux_ids_sante.user.find_by");
-       
-        $userIdentifier= substr($CheckPasswordRequest->Authentifier, strlen($this->prefixe));
-        
-        $user=$this->em->getRepository($this->parameter->get("aldaflux_ids_sante.user.class"))->{$method}($userIdentifier);
+        // Même règle que la connexion : le préfixe n'est retiré que s'il est présent.
+        $userIdentifier = $this->idsUserService->removePrefix((string) $CheckPasswordRequest->Authentifier);
+        $user = $this->idsUserService->getUser((string) $CheckPasswordRequest->Authentifier);
 
         
         if ($user) 
