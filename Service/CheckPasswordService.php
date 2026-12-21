@@ -16,6 +16,12 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class CheckPasswordService 
 {
+    /**
+     * Raison de refus renvoyée à IDS, identique que le login existe ou non,
+     * pour ne pas révéler quels comptes existent. Le détail reste dans les logs.
+     */
+    public const DENIAL_REASON = "Identifiant ou mot de passe incorrect";
+
     private string $prefixe;
 
     public function __construct( 
@@ -94,7 +100,7 @@ class CheckPasswordService
             else
             {
                 $CheckPasswordOut->IsValid = false;
-                $CheckPasswordOut->CheckPasswordUserInfo = $this->parameter->get("aldaflux_ids_sante.application_name")." - DenialReason=Bad Password;";
+                $CheckPasswordOut->CheckPasswordUserInfo = "DenialReason=".self::DENIAL_REASON.";";
                 $this->logger->warning("Mot de passe  {userIdentifier}  non concordant", ['userIdentifier'=>$userIdentifier]);
             }
         }
@@ -102,7 +108,7 @@ class CheckPasswordService
         {
             $this->logger->warning("User {userIdentifier} non trouvé dans la base", ['userIdentifier'=>$userIdentifier]);
             $CheckPasswordOut->IsValid = false;
-            $CheckPasswordOut->CheckPasswordUserInfo = $this->parameter->get("aldaflux_ids_sante.application_name")." - DenialReason=User '".$userIdentifier."' unknow;";
+            $CheckPasswordOut->CheckPasswordUserInfo = "DenialReason=".self::DENIAL_REASON.";";
         }
 
         return $CheckPasswordOut;
