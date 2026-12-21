@@ -37,8 +37,7 @@
         ]
     },
     "suggest": {
-        "symfony/monolog-bundle": "Pour les canaux de log dédiés 'ids' et 'ids.log'",
-        "symfony/serializer": "Pour les groupes de sérialisation des ComplexTypes"
+        "symfony/monolog-bundle": "Pour les canaux de log dédiés 'ids' et 'ids.log'"
     },
     "scripts": {
         "test": "phpunit"

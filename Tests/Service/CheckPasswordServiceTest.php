@@ -28,7 +28,7 @@ class CheckPasswordServiceTest extends TestCase
 {
     private ?string $lookedUp = null;
 
-    private function check(?UserInterface $user, bool $passwordValid, string $authentifier = '03bob', array $params = []): CheckPasswordOut
+    private function check(?UserInterface $user, bool $passwordValid, string $authentifier = '03bob', array $params = [], ?UrlGeneratorInterface $router = null): CheckPasswordOut
     {
         $parameters = new ParameterBag($params + [
             'aldaflux_ids_sante.prefixe' => '03',
@@ -67,7 +67,7 @@ class CheckPasswordServiceTest extends TestCase
             $this->createMock(ApiAuthentifiedService::class),
         );
 
-        $service = new CheckPasswordService($parameters, $hasher, $idsUserService, new NullLogger(), $this->createMock(UrlGeneratorInterface::class));
+        $service = new CheckPasswordService($parameters, $hasher, $idsUserService, new NullLogger(), $router ?? $this->createMock(UrlGeneratorInterface::class));
 
         $in = new CheckPasswordIn();
         $in->Authentifier = $authentifier;
@@ -82,9 +82,9 @@ class CheckPasswordServiceTest extends TestCase
         $this->lookedUp = $username;
     }
 
-    public function testValidPasswordReturnsUserInfoWithMailCounterCall(): void
+    private function bob(): UserInterface
     {
-        $user = new class('bob', 'hash') implements UserInterface, PasswordAuthenticatedUserInterface {
+        return new class('bob', 'hash') implements UserInterface, PasswordAuthenticatedUserInterface {
             public function __construct(private string $id, private string $p) {}
             public function getUserIdentifier(): string { return $this->id; }
             public function getRoles(): array { return ['ROLE_USER']; }
@@ -92,8 +92,46 @@ class CheckPasswordServiceTest extends TestCase
             public function getPassword(): ?string { return $this->p; }
             public function getEmail(): string { return 'bob@example.org'; }
         };
+    }
 
-        $out = $this->check($user, true);
+    /** Routeur factice : chemin seul ou adresse complète selon ce qui est demandé. */
+    private function router(): UrlGeneratorInterface
+    {
+        $router = $this->createMock(UrlGeneratorInterface::class);
+        $router->method('generate')->willReturnCallback(
+            fn (string $name, array $p = [], int $type = UrlGeneratorInterface::ABSOLUTE_PATH) => $type === UrlGeneratorInterface::ABSOLUTE_URL
+                ? 'https://appli.example.org/otp'
+                : '/otp'
+        );
+
+        return $router;
+    }
+
+    public function testClientCounterCallUsesProxyIpWhenProxyEnabled(): void
+    {
+        $out = $this->check($this->bob(), true, '03bob', [
+            'aldaflux_ids_sante.counter_call.route_name' => 'app_otp',
+            'aldaflux_ids_sante.proxy.enabled' => true,
+            'aldaflux_ids_sante.proxy.ip' => '10.0.0.5',
+        ], $this->router());
+
+        $this->assertStringEndsWith('CounterCall=client:'.urlencode('http://10.0.0.5/otp').';', $out->CheckPasswordUserInfo);
+    }
+
+    public function testClientCounterCallIgnoresProxyIpWhenProxyDisabled(): void
+    {
+        $out = $this->check($this->bob(), true, '03bob', [
+            'aldaflux_ids_sante.counter_call.route_name' => 'app_otp',
+            'aldaflux_ids_sante.proxy.enabled' => false,
+            'aldaflux_ids_sante.proxy.ip' => '10.0.0.5',
+        ], $this->router());
+
+        $this->assertStringEndsWith('CounterCall=client:'.urlencode('https://appli.example.org/otp').';', $out->CheckPasswordUserInfo);
+    }
+
+    public function testValidPasswordReturnsUserInfoWithMailCounterCall(): void
+    {
+        $out = $this->check($this->bob(), true);
 
         $this->assertTrue($out->IsValid);
         $this->assertSame('bob', $this->lookedUp, 'Le préfixe doit être retiré avant la recherche.');

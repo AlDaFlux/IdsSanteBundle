@@ -16,12 +16,7 @@ class IdsMainService
     private $application;
     private $active;
     private $url;
-    
 
-    protected $profiles = array();
-    
- 
-    
     public function __construct(
             ParameterBagInterface $parameter, 
             protected TokenStorageInterface $tokenStorage, 
