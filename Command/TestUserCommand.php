@@ -6,8 +6,10 @@ namespace Aldaflux\AldafluxIdsSanteBundle\Command;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Exception\RuntimeException;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -16,9 +18,13 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 use Aldaflux\AldafluxIdsSanteBundle\Service\IdsUserSymfonyService;
 
-#[\Symfony\Component\Console\Attribute\AsCommand(name: 'ids:user:test')]
+
+use Symfony\Component\Console\Attribute\AsCommand;
+
+#[AsCommand(name: 'ids:user:test', description: 'test si un utilisateur existe')]
 class TestUserCommand extends Command
 {
+
     private $io;
     private $passwordHasher;
     private $em;
@@ -89,6 +95,9 @@ class TestUserCommand extends Command
             $output->writeln("<error>Utilisateur non trouvé ! </error>");
         }
 
+        
+              
+        //->findOneByUsername($form->getData()->GetUserName())
 
 
         return Command::SUCCESS;
