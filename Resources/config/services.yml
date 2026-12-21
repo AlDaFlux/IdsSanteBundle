@@ -4,7 +4,6 @@ services:
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
 
     Aldaflux\AldafluxIdsSanteBundle\Service\IdsUserSymfonyService:
-#        arguments: ["@parameter_bag", "@logger","@doctrine.orm.default_entity_manager","@security.token_storage","@request_stack","@event_dispatcher"]        
         tags:
             -
                 name:     monolog.logger
@@ -45,7 +44,6 @@ services:
         
  
     Aldaflux\AldafluxIdsSanteBundle\Service\CheckPasswordService:
-#        arguments: ["@parameter_bag", "@security.user_password_hasher", "@doctrine.orm.default_entity_manager", "@logger", "@aldaflux_ids_sante.user_symfony"]
         tags:
             -
                 name:     monolog.logger
@@ -93,7 +91,6 @@ services:
 
     Aldaflux\AldafluxIdsSanteBundle\DataCollector\IdsSanteCollector:
         arguments: ["@aldaflux_ids_sante.idslog","@parameter_bag"]
-#        arguments: ["@parameter_bag"]
         tags:
             -
                 name:     data_collector

@@ -22,11 +22,7 @@ class IdsSanteCollector extends AbstractDataCollector
     private $ids_appilcation_name;
     
     private $apiUrl;
-   
-    private $profiles;
 
-  
-//    public function __construct(ParameterBagInterface $parameter)
     public function __construct(IDSLog $service,ParameterBagInterface $parameter)
     {
         $this->service = $service;
@@ -66,7 +62,6 @@ class IdsSanteCollector extends AbstractDataCollector
              $this->data = array(
             'idslogs' => $this->service->getLogs(), 
             'errorlogs' => $this->service->getErrorLogs(), 
-            'service' => $this->service,
             'title' => $title,
             'api_url' => $this->apiUrl,
             'ids_active' => $this->ids_active,
@@ -99,11 +94,6 @@ class IdsSanteCollector extends AbstractDataCollector
     public function getApplicationIDSName()
     {
         return $this->data['ids_appilcation_name']; 
-    }
-    
-    public function getApplicationIDSName2()
-    {
-        return $this->data['ids_appilcation_name2']; 
     }
     
     

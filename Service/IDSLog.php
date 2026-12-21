@@ -10,18 +10,9 @@ class IDSLog
     protected static  $idslogs = array();
     protected static  $errorlogs = array();
 
-    protected $counter = 0;
-    protected $stopwatch;
- 
-    
     public function __construct(protected LoggerInterface $logger)
     {
         
-    }
-    
-    public function getName()
-    {
-        return 'ids_log';
     }
     
     public function getLogs()
