@@ -73,6 +73,10 @@ aldaflux_ids_sante:
         failure_route: ~ # route de redirection si la session IDS est invalide (doit être hors firewall, sinon boucle) ; par défaut réponse 401
 ```
 
+L'authenticator ne fait rien si `active` vaut `false` : un ancien cookie `sessionids` ne gêne donc pas la connexion par formulaire quand IDS est désactivé.
+
+Il fonctionne avec un firewall `lazy: true` : tant que le cookie IDS ne change pas et que l'utilisateur est connecté, IDS n'est pas rappelé.
+
 `IdsUserSymfonyService::logUserFromIdsSession()` reste disponible mais est déprécié : il ne connecte l'utilisateur qu'une fois, sans revérification.
 
 ## Bouton de déconnexion

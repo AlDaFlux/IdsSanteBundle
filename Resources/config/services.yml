@@ -84,6 +84,7 @@ services:
     Aldaflux\AldafluxIdsSanteBundle\Security\IdsSessionAuthenticator:
         arguments:
             $failureRoute: '%aldaflux_ids_sante.authenticator.failure_route%'
+            $active: '%aldaflux_ids_sante.active%'
         tags:
             -
                 name:     monolog.logger
