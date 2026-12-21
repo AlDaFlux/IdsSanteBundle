@@ -6,6 +6,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 use Aldaflux\AldafluxIdsSanteBundle\Service\IDSLog;
+use Aldaflux\AldafluxIdsSanteBundle\Security\IdsSessionAuthenticator;
 
 use Symfony\Bundle\FrameworkBundle\DataCollector\AbstractDataCollector;
 
@@ -18,7 +19,6 @@ class IdsSanteCollector extends AbstractDataCollector
   
     private $service;
     private $ids_active;
-    private $ids_user;
     private $ids_appilcation_name;
     
     private $apiUrl;
@@ -34,8 +34,6 @@ class IdsSanteCollector extends AbstractDataCollector
         $this->ids_active = $parameter->Get("aldaflux_ids_sante.active");
         $this->apiUrl = $parameter->Get("aldaflux_ids_sante.api_root_url");
         
-        if ( isset($_SERVER['HTTP_IDS_USER'])) $this->ids_user = $_SERVER['HTTP_IDS_USER'];
-        else $this->ids_user = "";
     }   
     
     
@@ -73,7 +71,8 @@ class IdsSanteCollector extends AbstractDataCollector
             'api_url' => $this->apiUrl,
             'ids_active' => $this->ids_active,
             'ids_appilcation_name' => $this->ids_appilcation_name,
-            'ids_user' => $this->ids_user,
+            'ids_user' => $this->findIdsUser($request),
+            'session_ids' => (string) $request->cookies->get(IdsSessionAuthenticator::COOKIE_NAME, ''),
         );
     }
 
@@ -130,13 +129,27 @@ class IdsSanteCollector extends AbstractDataCollector
      
     
     
+    /**
+     * Identifiant IDS de la requête profilée : en-tête HTTP_IDS_USER s'il existe,
+     * sinon l'identifiant mémorisé en session à la connexion (AuthGetUserInfo).
+     */
+    private function findIdsUser(Request $request): string
+    {
+        $user = (string) $request->server->get('HTTP_IDS_USER', '');
+        if ($user === '' && $request->hasSession(true))
+        {
+            $user = (string) $request->getSession()->get(IdsSessionAuthenticator::AUTHENTIFIER_SESSION_KEY, '');
+        }
+        return $user;
+    }
+    
     public function getIdsUser()
     {
-        if ( isset($_SERVER['HTTP_IDS_USER'])) {return($_SERVER['HTTP_IDS_USER']);}
+        return $this->data['ids_user'] ?? '';
     }
     public function getSessionIds()
     {
-        if ( isset($_COOKIE["sessionids"])) {return($_COOKIE["sessionids"]);}
+        return $this->data['session_ids'] ?? '';
     }
     
     
