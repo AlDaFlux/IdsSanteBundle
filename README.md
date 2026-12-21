@@ -38,6 +38,8 @@ aldaflux_ids_sante:
         find_by: "findOneByUsername" # default
     counter_call:
         route_name: send_mail_otp # optionnel : OTP envoyé par l'application plutôt que par mail
+    authenticator:
+        failure_route: ~ # optionnel, voir « Authentification via la session IDS »
 when@dev:
     aldaflux_ids_sante:
         proxy:
@@ -68,6 +70,57 @@ aldaflux_ids_sante:
 ```
 
 `IdsUserSymfonyService::logUserFromIdsSession()` reste disponible mais est déprécié : il ne connecte l'utilisateur qu'une fois, sans revérification.
+
+## Bouton de déconnexion
+
+La déconnexion doit fermer **la session IDS et la session Symfony**. Sinon, avec `IdsSessionAuthenticator`, l'utilisateur est reconnecté aussitôt par son cookie IDS encore valide.
+
+Le bundle fournit le formulaire `@AldafluxIdsSante/logout_form.html.twig`. Il envoie à IDS (`POST /logout`) :
+- `requester` : l'identifiant IDS de l'utilisateur (en-tête `HTTP_IDS_USER` s'il existe, sinon l'identifiant mémorisé à la connexion) ;
+- `target` : l'URL de ta route de déconnexion Symfony, vers laquelle IDS redirige ensuite.
+
+1. Déclarer la déconnexion Symfony dans `config/packages/security.yaml` :
+
+```
+security:
+    firewalls:
+        main:
+            logout:
+                path: app_logout
+                target: app_home   # page après déconnexion
+```
+
+et la route dans `config/routes.yaml` :
+
+```
+app_logout:
+    path: /deconnexion
+    methods: [GET, POST]
+```
+
+2. Dans ton layout (par ex. `templates/base.html.twig`), inclure le formulaire et un bouton qui le soumet :
+
+```
+{% if app.user %}
+    {{ include('@AldafluxIdsSante/logout_form.html.twig', { logout_path: 'app_logout' }) }}
+    <button type="submit" form="disconnect" class="btn btn-outline-secondary">Se déconnecter</button>
+{% endif %}
+```
+
+`form="disconnect"` relie le bouton au formulaire caché du bundle, où qu'il soit placé dans la page.
+
+## Refus de connexion
+
+Quand le login est inconnu ou le mot de passe faux, `/ids/rest/auth/login` renvoie toujours `DenialReason=Identifiant ou mot de passe incorrect;`, pour ne pas révéler quels comptes existent. Le détail reste dans les logs (canal `ids`).
+
+## Tests
+
+```
+composer install
+composer test
+```
+
+Les tests (PHPUnit) couvrent l'authenticator, la vérification du mot de passe et le chargement de la configuration. Ils tournent automatiquement sur GitHub Actions à chaque push et PR : PHP 8.2 et 8.3 avec Symfony 7.4, PHP 8.4 avec Symfony 8.
 
 ## Commande
 
