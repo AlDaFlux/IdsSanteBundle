@@ -20,17 +20,27 @@
         "symfony/twig-bundle": "^7.1 || ^8.0",
         "symfony/console": "^7.1 || ^8.0",
         "symfony/expression-language": "^7.1 || ^8.0",
+        "symfony/yaml": "^7.1 || ^8.0",
         "doctrine/orm": "^2.10 || ^3.0",
         "doctrine/doctrine-bundle": "^2.0 || ^3.0",
         "psr/log": "^1.1 || ^2.0 || ^3.0"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
     "autoload": {
         "psr-4": {
             "Aldaflux\\AldafluxIdsSanteBundle\\": ""
-        }
+        },
+        "exclude-from-classmap": [
+            "/Tests/"
+        ]
     },
     "suggest": {
         "symfony/monolog-bundle": "Pour les canaux de log dédiés 'ids' et 'ids.log'",
         "symfony/serializer": "Pour les groupes de sérialisation des ComplexTypes"
+    },
+    "scripts": {
+        "test": "phpunit"
     }
 }
