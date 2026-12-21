@@ -124,10 +124,12 @@ composer install
 composer test
 ```
 
-Les tests (PHPUnit) couvrent l'authenticator, la vérification du mot de passe et le chargement de la configuration. Ils tournent automatiquement sur GitHub Actions à chaque push et PR : PHP 8.2 et 8.3 avec Symfony 7.4, PHP 8.4 avec Symfony 8.
+Les tests (PHPUnit) couvrent l'authenticator, la vérification du mot de passe (dont le CounterCall avec ou sans proxy), la barre de debug, la commande `ids:user:test` et le chargement de la configuration. Ils tournent automatiquement sur GitHub Actions à chaque push et PR : PHP 8.2 et 8.3 avec Symfony 7.4, PHP 8.4 avec Symfony 8.
 
 ## Commande
 
 ```
 bin/console ids:user:test <username>
 ```
+
+Vérifie qu'un identifiant IDS (avec ou sans préfixe) correspond à un utilisateur de la base. Code retour 0 si trouvé, 1 sinon.
