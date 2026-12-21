@@ -42,6 +42,9 @@ class IdsSessionAuthenticator extends AbstractAuthenticator
     /** Clé de session Symfony où l'on mémorise la session IDS qui a servi à connecter l'utilisateur. */
     public const SESSION_KEY = '_aldaflux_ids_session';
 
+    /** Clé de session Symfony où l'on mémorise l'identifiant IDS (avec préfixe), utilisé par le formulaire de déconnexion. */
+    public const AUTHENTIFIER_SESSION_KEY = '_aldaflux_ids_authentifier';
+
     public function __construct(
         private IdsUserSymfonyService $idsUserService,
         private TokenStorageInterface $tokenStorage,
@@ -88,6 +91,8 @@ class IdsSessionAuthenticator extends AbstractAuthenticator
             throw new CustomUserMessageAuthenticationException('Session IDS invalide : aucun Authentifier retourné.');
         }
 
+        $request->attributes->set(self::AUTHENTIFIER_SESSION_KEY, (string) ($userInfo->Authentifier ?? $username));
+
         return new SelfValidatingPassport(new UserBadge((string) $username, function (string $identifier) {
             $user = $this->idsUserService->getUser($identifier);
             if (!$user) {
@@ -103,6 +108,7 @@ class IdsSessionAuthenticator extends AbstractAuthenticator
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
         $request->getSession()->set(self::SESSION_KEY, (string) $request->cookies->get(self::COOKIE_NAME));
+        $request->getSession()->set(self::AUTHENTIFIER_SESSION_KEY, (string) $request->attributes->get(self::AUTHENTIFIER_SESSION_KEY));
         $this->logger->info('Utilisateur connecté via la session IDS', ['user' => $token->getUserIdentifier()]);
 
         // On laisse la requête continuer normalement.

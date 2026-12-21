@@ -50,6 +50,7 @@ class IdsSessionAuthenticatorTest extends TestCase
         $this->assertSame('alice', $p->getUser()->getUserIdentifier());
         $this->assertNull($a->onAuthenticationSuccess($r, new UsernamePasswordToken($p->getUser(),'main'), 'main'));
         $this->assertSame('S2', $r->getSession()->get(IdsSessionAuthenticator::SESSION_KEY));
+        $this->assertSame('03alice', $r->getSession()->get(IdsSessionAuthenticator::AUTHENTIFIER_SESSION_KEY), 'Identifiant IDS (avec préfixe) mémorisé pour la déconnexion');
     }
     public function testInvalidSessionLogsOut(): void {
         $svc = $this->createMock(IdsUserSymfonyService::class);

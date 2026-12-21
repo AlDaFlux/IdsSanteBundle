@@ -103,6 +103,7 @@ class IdsUserSymfonyService
                 $this->tokenStorage->setToken($token);
                 $session = $this->requestStack->getSession();
                 $session ->set('_security_main', serialize($token));
+                $session ->set(IdsSessionAuthenticator::AUTHENTIFIER_SESSION_KEY, (string) ($userIds->Authentifier ?? $username));
                 $session ->set(IdsSessionAuthenticator::SESSION_KEY, (string) $this->requestStack->getCurrentRequest()?->cookies->get(IdsSessionAuthenticator::COOKIE_NAME));
                 $event = new InteractiveLoginEvent($this->requestStack->getCurrentRequest(), $token);
                 $this->eventDispatcher->dispatch($event, SecurityEvents::INTERACTIVE_LOGIN);
