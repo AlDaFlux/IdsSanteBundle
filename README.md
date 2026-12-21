@@ -79,7 +79,7 @@ aldaflux_ids_sante:
 
 La déconnexion doit fermer **la session IDS et la session Symfony**. Sinon, avec `IdsSessionAuthenticator`, l'utilisateur est reconnecté aussitôt par son cookie IDS encore valide.
 
-Le bundle fournit le formulaire `@AldafluxIdsSante/logout_form.html.twig`. Il envoie à IDS (`POST /logout`) :
+Le bundle fournit le formulaire `@AldafluxIdsSante/logout_form.html.twig`. Il envoie à IDS (`POST /disconnect`, l’adresse interceptée par le proxy IDS) :
 - `requester` : l'identifiant IDS de l'utilisateur (en-tête `HTTP_IDS_USER` s'il existe, sinon l'identifiant mémorisé à la connexion) ;
 - `target` : l'URL de ta route de déconnexion Symfony, vers laquelle IDS redirige ensuite.
 
