@@ -5,7 +5,6 @@ namespace Aldaflux\AldafluxIdsSanteBundle\DependencyInjection;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
-use Symfony\Component\HttpKernel\Kernel;
 
 
 /**
@@ -22,11 +21,7 @@ class Configuration implements ConfigurationInterface
     {
         $treeBuilder = new TreeBuilder('aldaflux_ids_sante');
 
-        if (Kernel::VERSION_ID >= 40200) {
-            $rootNode = $treeBuilder->getRootNode();
-        } else {
-            $rootNode = $treeBuilder->root('aldaflux_ids_sante');
-        }        
+        $rootNode = $treeBuilder->getRootNode();
                 
         
         $rootNode->children()

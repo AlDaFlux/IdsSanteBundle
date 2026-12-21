@@ -16,7 +16,8 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class CheckPasswordService 
 {
-        
+    private string $prefixe;
+
     public function __construct( 
             private ParameterBagInterface $parameter,
             private UserPasswordHasherInterface $passwordHasher,
@@ -24,7 +25,7 @@ class CheckPasswordService
             private LoggerInterface $logger, 
             private UrlGeneratorInterface $router  )
     {
-        $this->prefixe=$parameter->get("aldaflux_ids_sante.prefixe");
+        $this->prefixe=(string) $parameter->get("aldaflux_ids_sante.prefixe");
 
     }
     
@@ -81,7 +82,7 @@ class CheckPasswordService
                 }
                 else
                 {
-                    $CheckPasswordOut->CheckPasswordUserInfo.="CounterCall=mail:".$user->GetEmail().";";
+                    $CheckPasswordOut->CheckPasswordUserInfo.="CounterCall=mail:".$user->getEmail().";";
                 }
 
                 $this->logger->info("CheckPasswordUserInfo : ".$CheckPasswordOut->CheckPasswordUserInfo);

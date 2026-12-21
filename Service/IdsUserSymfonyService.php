@@ -9,8 +9,9 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
+use Symfony\Component\Security\Http\SecurityEvents;
+use Symfony\Component\Security\Core\User\UserInterface;
 
-use Symfony\Component\Security\Core\Authentication\Token\Storage\UsageTrackingTokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 
@@ -25,8 +26,7 @@ use Psr\Log\LoggerInterface;
 class IdsUserSymfonyService
 {
  
-    protected $prefixe;
-    protected $request;
+    protected string $prefixe;
     
     
     public function __construct(
@@ -39,15 +39,16 @@ class IdsUserSymfonyService
             protected ApiAuthentifiedService $apiAuthentifiedService, 
             )
     {
-        $this->prefixe=$parameter->get("aldaflux_ids_sante.prefixe");
+        $this->prefixe=(string) $parameter->get("aldaflux_ids_sante.prefixe");
     }
     
     
-    public function getUser($usernameWPrefix)
+    public function getUser(?string $usernameWPrefix): ?UserInterface
     {
         $method=$this->parameter->get("aldaflux_ids_sante.user.find_by");
         
-        if (substr($usernameWPrefix,0,strlen($this->prefixe))==$this->prefixe)
+        $usernameWPrefix = (string) $usernameWPrefix;
+        if ($this->prefixe !== '' && str_starts_with($usernameWPrefix, $this->prefixe))
         {
             $username= substr($usernameWPrefix, strlen($this->prefixe));
         }
@@ -77,18 +78,23 @@ class IdsUserSymfonyService
     {
             $userIds=$this->GetUserFromIds();
 //            $username = $_SERVER['HTTP_IDS_USER'];
-            $username = $userIds->PresentedAuthentifier ?? $userIds->Authentifier;
+            $username = $userIds->PresentedAuthentifier ?? $userIds->Authentifier ?? null;
+            if (!$username)
+            {
+                $this->logger->warning('Session IDS invalide : aucun Authentifier retourné');
+                return false;
+            }
             
             $user = $this->getUser($username);
             if ($user) 
             {
-                $this->logger->info('User :: '. $username."/".$user);
+                $this->logger->info('User :: '. $username."/".$user->getUserIdentifier());
                 $token = new UsernamePasswordToken($user, 'main', $user->getRoles());
                 $this->tokenStorage->setToken($token);
                 $session = $this->requestStack->getSession();
                 $session ->set('_security_main', serialize($token));
                 $event = new InteractiveLoginEvent($this->requestStack->getCurrentRequest(), $token);
-                $this->eventDispatcher->dispatch($event, "security.interactive_login");
+                $this->eventDispatcher->dispatch($event, SecurityEvents::INTERACTIVE_LOGIN);
                 return true;
             }        
             else
@@ -102,7 +108,7 @@ class IdsUserSymfonyService
     
     public function GetUserFromIds()
     {
-        $sessionIds = $this->requestStack->getCurrentRequest()->cookies->get('sessionids');
+        $sessionIds = $this->requestStack->getCurrentRequest()?->cookies->get('sessionids');
         $rawResponse=$this->apiAuthentifiedService->send41Request('authentication/AuthGetUserInfo/',null,$sessionIds);
         $userInfo = json_decode($rawResponse->getContent());
         return($userInfo);

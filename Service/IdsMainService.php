@@ -2,23 +2,19 @@
 
  namespace Aldaflux\AldafluxIdsSanteBundle\Service;
 
-use App\Entity\User;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 
 class IdsMainService
 {
     private $application;
-    private $user;
     private $active;
-    
-    
-    
     private $url;
     
 
@@ -28,7 +24,7 @@ class IdsMainService
     
     public function __construct(
             ParameterBagInterface $parameter, 
-            TokenStorageInterface $token, 
+            protected TokenStorageInterface $tokenStorage, 
             RequestStack $requestStack , 
             protected LoggerInterface $logger,
             protected IDSLog $IDSLog,
@@ -37,15 +33,6 @@ class IdsMainService
     {
         $this->application = $parameter->Get("aldaflux_ids_sante.application_name");
 
-        $this->user="USER NON DEFINI";
-        if ($token->getToken())
-        {
-            if ($token->getToken()->getUser()!="anon.")
-            {
-                $this->user = $token->getToken()->getUser();
-            }
-        }
-        
         $this->active=$parameter->Get("aldaflux_ids_sante.active");
         $this->url=$requestStack->getCurrentRequest()?->getRequestUri();
     }
@@ -53,9 +40,13 @@ class IdsMainService
     
     
     
-    public function getUser(): User
+    /**
+     * Utilisateur Symfony actuellement connecté (lu au moment de l'appel,
+     * pas à la construction du service), ou null si personne n'est connecté.
+     */
+    public function getUser(): ?UserInterface
     {
-        return $this->user;
+        return $this->tokenStorage->getToken()?->getUser();
     }
       
     public function log($patient,$extra,$accessType=0)
@@ -112,7 +103,7 @@ class IdsMainService
             $body->session=$sessionIds;
             $body->organizationalUnit="organizationalUnit???";
             $body->logDate=(new \DateTime())->format("Y-md H:i");
-            $body->user= $this->getUser();
+            $body->user= $this->getUser()?->getUserIdentifier() ?? "USER NON DEFINI";
             $this->IDSLog->addLog((array) $body);
         }
     }

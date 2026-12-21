@@ -2,17 +2,13 @@
 
 namespace Aldaflux\AldafluxIdsSanteBundle\Controller;
 
-use Aldaflux\AldafluxIdsSanteBundle\Service\CheckPasswordService;
-use Aldaflux\AldafluxIdsSanteBundle\Service\IDSLog;
 use Aldaflux\AldafluxIdsSanteBundle\Utils\CheckPasswordIn;
-use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -24,20 +20,17 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 class IdsTestController extends AbstractController
 {
     
-    private $logger;
+    private LoggerInterface $logger;
+    private string $prefixe;
 
     public function __construct(
-            private ParameterBagInterface $parameter,
-            private EntityManagerInterface $em,
-            private UrlGeneratorInterface $router, 
-            LoggerInterface $idsLogger, 
-            private IDSLog $IDSLog,
-            FormFactoryInterface $formBuilder, 
+            ParameterBagInterface $parameter,
+            private UrlGeneratorInterface $router,
+            LoggerInterface $idsLogger,
             private HttpClientInterface $client,
-            private CheckPasswordService $checkpasswordService,
             )
     {
-        $this->prefixe=$parameter->get("aldaflux_ids_sante.prefixe");
+        $this->prefixe=(string) $parameter->get("aldaflux_ids_sante.prefixe");
         $this->logger=$idsLogger;
     }
  
@@ -77,18 +70,18 @@ class IdsTestController extends AbstractController
                     if ($statusCode<>200) 
                     {
                           $this->logger->critical('erreur REST : ', ['route'=>$route]);
-                          $this->AddFlash("danger","Une erreur s'est produite : "); 
+                          $this->addFlash("danger","Une erreur s'est produite : "); 
                     }
                     else
                     {
                         if ($response->IsValid)
                         {
                             $this->logger->info("Authentification réussie");
-                            $this->AddFlash("success","Authentification réussie"); 
+                            $this->addFlash("success","Authentification réussie"); 
                         }
                         else
                         {
-                            $this->AddFlash("danger","Authentification echouée : ".$response->CheckPasswordUserInfo); 
+                            $this->addFlash("danger","Authentification echouée : ".$response->CheckPasswordUserInfo); 
                             $this->logger->info("Authentification échouée");
                             return $this->redirectToRoute('ids_checkpassword_test');
                         }
