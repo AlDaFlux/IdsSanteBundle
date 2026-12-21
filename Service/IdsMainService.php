@@ -16,12 +16,7 @@ class IdsMainService
     private $application;
     private $active;
     private $url;
-    
 
-    protected $profiles = array();
-    
- 
-    
     public function __construct(
             ParameterBagInterface $parameter, 
             protected TokenStorageInterface $tokenStorage, 
@@ -102,7 +97,7 @@ class IdsMainService
             $body->application=$this->application;
             $body->session=$sessionIds;
             $body->organizationalUnit="organizationalUnit???";
-            $body->logDate=(new \DateTime())->format("Y-md H:i");
+            $body->logDate=(new \DateTime())->format("Y-m-d H:i");
             $body->user= $this->getUser()?->getUserIdentifier() ?? "USER NON DEFINI";
             $this->IDSLog->addLog((array) $body);
         }

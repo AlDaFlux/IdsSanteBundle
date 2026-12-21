@@ -11,22 +11,23 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
          
 use Psr\Log\LoggerInterface;
 
-use Doctrine\ORM\EntityManagerInterface;
 
 
 class CheckPasswordService 
 {
-    private string $prefixe;
+    /**
+     * Raison de refus renvoyée à IDS, identique que le login existe ou non,
+     * pour ne pas révéler quels comptes existent. Le détail reste dans les logs.
+     */
+    public const DENIAL_REASON = "Identifiant ou mot de passe incorrect";
 
     public function __construct( 
             private ParameterBagInterface $parameter,
             private UserPasswordHasherInterface $passwordHasher,
-            private EntityManagerInterface $em, 
+            private IdsUserSymfonyService $idsUserService, 
             private LoggerInterface $logger, 
             private UrlGeneratorInterface $router  )
     {
-        $this->prefixe=(string) $parameter->get("aldaflux_ids_sante.prefixe");
-
     }
     
     
@@ -47,11 +48,9 @@ class CheckPasswordService
             return $CheckPasswordOut;
         }
         
-        $method=$this->parameter->get("aldaflux_ids_sante.user.find_by");
-       
-        $userIdentifier= substr($CheckPasswordRequest->Authentifier, strlen($this->prefixe));
-        
-        $user=$this->em->getRepository($this->parameter->get("aldaflux_ids_sante.user.class"))->{$method}($userIdentifier);
+        // Même règle que la connexion : le préfixe n'est retiré que s'il est présent.
+        $userIdentifier = $this->idsUserService->removePrefix((string) $CheckPasswordRequest->Authentifier);
+        $user = $this->idsUserService->getUser((string) $CheckPasswordRequest->Authentifier);
 
         
         if ($user) 
@@ -75,9 +74,7 @@ class CheckPasswordService
 
                 if ($routename)
                 {
-                    $route="http://".$this->parameter->get("aldaflux_ids_sante.proxy.ip");
-                    $route.=$this->router->generate($routename); 
-                    $route= urlencode($route);
+                    $route = urlencode($this->counterCallUrl($routename));
                     $CheckPasswordOut->CheckPasswordUserInfo.="CounterCall=client:".$route.";";
                 }
                 else
@@ -94,7 +91,7 @@ class CheckPasswordService
             else
             {
                 $CheckPasswordOut->IsValid = false;
-                $CheckPasswordOut->CheckPasswordUserInfo = $this->parameter->get("aldaflux_ids_sante.application_name")." - DenialReason=Bad Password;";
+                $CheckPasswordOut->CheckPasswordUserInfo = "DenialReason=".self::DENIAL_REASON.";";
                 $this->logger->warning("Mot de passe  {userIdentifier}  non concordant", ['userIdentifier'=>$userIdentifier]);
             }
         }
@@ -102,11 +99,28 @@ class CheckPasswordService
         {
             $this->logger->warning("User {userIdentifier} non trouvé dans la base", ['userIdentifier'=>$userIdentifier]);
             $CheckPasswordOut->IsValid = false;
-            $CheckPasswordOut->CheckPasswordUserInfo = $this->parameter->get("aldaflux_ids_sante.application_name")." - DenialReason=User '".$userIdentifier."' unknow;";
+            $CheckPasswordOut->CheckPasswordUserInfo = "DenialReason=".self::DENIAL_REASON.";";
         }
 
         return $CheckPasswordOut;
     }
- 
+
+    /**
+     * Adresse du CounterCall "client:".
+     * proxy.enabled vrai : http:// + proxy.ip + chemin de la route (passage par le proxy).
+     * Sinon : adresse normale de l'application.
+     */
+    private function counterCallUrl(string $routename): string
+    {
+        $proxyEnabled = $this->parameter->has("aldaflux_ids_sante.proxy.enabled")
+            && filter_var($this->parameter->get("aldaflux_ids_sante.proxy.enabled"), FILTER_VALIDATE_BOOLEAN);
+
+        if ($proxyEnabled)
+        {
+            return "http://".$this->parameter->get("aldaflux_ids_sante.proxy.ip").$this->router->generate($routename);
+        }
+
+        return $this->router->generate($routename, [], UrlGeneratorInterface::ABSOLUTE_URL);
+    }
 }
  

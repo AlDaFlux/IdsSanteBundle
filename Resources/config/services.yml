@@ -4,14 +4,20 @@ services:
         autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
 
     Aldaflux\AldafluxIdsSanteBundle\Service\IdsUserSymfonyService:
-#        arguments: ["@parameter_bag", "@logger","@doctrine.orm.default_entity_manager","@security.token_storage","@request_stack","@event_dispatcher"]        
         tags:
             -
                 name:     monolog.logger
                 channel:       'ids'
+    aldaflux_ids_sante.user_symfony:
+        alias: Aldaflux\AldafluxIdsSanteBundle\Service\IdsUserSymfonyService
+        public: true
     indaflux_ids_sante.user_symfony:
         alias: Aldaflux\AldafluxIdsSanteBundle\Service\IdsUserSymfonyService
-        public: true        
+        public: true
+        deprecated:
+            package: 'aldaflux/ids-sante-bundle'
+            version: '2.3'
+            message: 'L''alias "%alias_id%" est déprécié, utiliser "aldaflux_ids_sante.user_symfony".'
         
     Aldaflux\AldafluxIdsSanteBundle\Controller\IdsRestController:
         tags:
@@ -38,7 +44,6 @@ services:
         
  
     Aldaflux\AldafluxIdsSanteBundle\Service\CheckPasswordService:
-#        arguments: ["@parameter_bag", "@security.user_password_hasher", "@doctrine.orm.default_entity_manager", "@logger", "@indaflux_ids_sante.user_symfony"]
         tags:
             -
                 name:     monolog.logger
@@ -65,20 +70,34 @@ services:
                 channel:       'ids.log'
                 
                 
+    aldaflux_ids_sante.idslog:
+        alias: Aldaflux\AldafluxIdsSanteBundle\Service\IDSLog
+        public: true
     indaflux_ids_sante.idslog:
         alias: Aldaflux\AldafluxIdsSanteBundle\Service\IDSLog
-        public: true        
+        public: true
+        deprecated:
+            package: 'aldaflux/ids-sante-bundle'
+            version: '2.3'
+            message: 'L''alias "%alias_id%" est déprécié, utiliser "aldaflux_ids_sante.idslog".'
+
+    Aldaflux\AldafluxIdsSanteBundle\Security\IdsSessionAuthenticator:
+        arguments:
+            $failureRoute: '%aldaflux_ids_sante.authenticator.failure_route%'
+        tags:
+            -
+                name:     monolog.logger
+                channel:       'ids'
 
     Aldaflux\AldafluxIdsSanteBundle\DataCollector\IdsSanteCollector:
-        arguments: ["@indaflux_ids_sante.idslog","@parameter_bag"]
-#        arguments: ["@parameter_bag"]
+        arguments: ["@aldaflux_ids_sante.idslog","@parameter_bag"]
         tags:
             -
                 name:     data_collector
                 id:       'aldaflux.ids_sante_collector'
 
     Aldaflux\AldafluxIdsSanteBundle\Command\TestUserCommand:
-        arguments: ["@doctrine.orm.default_entity_manager","@parameter_bag", "@security.user_password_hasher", "@indaflux_ids_sante.user_symfony"]
+        arguments: ["@aldaflux_ids_sante.user_symfony"]
         tags:
             -
                 name:     console.command

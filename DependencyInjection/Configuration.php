@@ -43,6 +43,12 @@ class Configuration implements ConfigurationInterface
                     ->end()
                 ->end()
                 
+                ->arrayNode( 'authenticator' )->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('failure_route')->defaultValue(null)->info("Route de redirection si la session IDS est invalide (doit être hors firewall). Par défaut : réponse 401.")->end()
+                    ->end()
+                ->end()
+                
                 ->arrayNode( 'proxy' )->addDefaultsIfNotSet()
                     ->children()
                         ->scalarNode( 'enabled' )->defaultValue(false)->end()
